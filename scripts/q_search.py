@@ -1,12 +1,26 @@
+import os
 import sys
+import json
 import argparse
 import requests
 
-# Config
-QDRANT_URL = "http://192.168.0.163:6333"
-QDRANT_COLLECTION = "memories_tr"
-OLLAMA_URL = "http://127.0.0.1:11434"
-EMBEDDING_MODEL = "snowflake-arctic-embed2"
+# Config defaults
+QDRANT_URL = os.getenv("QDRANT_URL", "http://192.168.0.163:6333")
+QDRANT_COLLECTION = os.getenv("QDRANT_COLLECTION", "memories_tr")
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "snowflake-arctic-embed2")
+
+# Load local_config.json if it exists (for private settings)
+local_config_path = os.path.join(os.path.dirname(__file__), "..", "local_config.json")
+if os.path.exists(local_config_path):
+    try:
+        with open(local_config_path, "r", encoding="utf-8") as f:
+            local_cfg = json.load(f)
+            QDRANT_URL = local_cfg.get("qdrant_url", QDRANT_URL)
+            OLLAMA_URL = local_cfg.get("ollama_url", OLLAMA_URL)
+            EMBEDDING_MODEL = local_cfg.get("embedding_model", EMBEDDING_MODEL)
+    except Exception as e:
+        print(f"Warning: Failed to load local_config.json: {e}")
 
 def get_embedding(text):
     try:

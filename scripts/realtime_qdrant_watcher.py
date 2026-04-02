@@ -28,12 +28,21 @@ from pathlib import Path
 from typing import Dict, Any, Optional, List
 
 # Config
-QDRANT_URL = os.getenv("QDRANT_URL", "http://10.0.0.40:6333")
-QDRANT_COLLECTION = os.getenv("QDRANT_COLLECTION", "memories_tr")
-OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
-EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "snowflake-arctic-embed2")
 USER_ID = os.getenv("USER_ID", "rob")
 AGENT_ID = os.getenv("AGENT_ID", "main")
+
+# Load local_config.json if it exists (for private settings)
+local_config_path = os.path.join(os.path.dirname(__file__), "..", "local_config.json")
+if os.path.exists(local_config_path):
+    try:
+        with open(local_config_path, "r", encoding="utf-8") as f:
+            local_cfg = json.load(f)
+            QDRANT_URL = local_cfg.get("qdrant_url", QDRANT_URL)
+            OLLAMA_URL = local_cfg.get("ollama_url", OLLAMA_URL)
+            EMBEDDING_MODEL = local_cfg.get("embedding_model", EMBEDDING_MODEL)
+            USER_ID = local_cfg.get("user_id", USER_ID)
+    except Exception as e:
+        print(f"Warning: Failed to load local_config.json: {e}")
 
 # Paths
 SESSIONS_DIR = Path(os.getenv("OPENCLAW_SESSIONS_DIR", "/root/.openclaw/agents/main/sessions"))

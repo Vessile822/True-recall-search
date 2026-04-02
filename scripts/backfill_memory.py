@@ -13,12 +13,22 @@ from pathlib import Path
 from datetime import datetime, timezone
 from typing import List, Optional, Dict, Any
 
-# Config
-QDRANT_URL = os.getenv("QDRANT_URL", "http://10.0.0.40:6333")
-COLLECTION = os.getenv("QDRANT_COLLECTION", "memories_tr")
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "snowflake-arctic-embed2")
 DEFAULT_USER = os.getenv("USER_ID", "rob")
+
+# Load local_config.json if it exists (for private settings)
+local_config_path = os.path.join(os.path.dirname(__file__), "..", "local_config.json")
+if os.path.exists(local_config_path):
+    try:
+        with open(local_config_path, "r", encoding="utf-8") as f:
+            local_cfg = json.load(f)
+            QDRANT_URL = local_cfg.get("qdrant_url", QDRANT_URL)
+            OLLAMA_URL = local_cfg.get("ollama_url", OLLAMA_URL)
+            EMBEDDING_MODEL = local_cfg.get("embedding_model", EMBEDDING_MODEL)
+            DEFAULT_USER = local_cfg.get("user_id", DEFAULT_USER)
+    except Exception as e:
+        print(f"Warning: Failed to load local_config.json: {e}")
 
 def get_embedding(text: str) -> Optional[List[float]]:
     try:

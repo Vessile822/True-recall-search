@@ -25,16 +25,24 @@ docker run -p 6333:6333 -p 6334:6334 \
     qdrant/qdrant
 ```
 
-### 步驟 2：修改配置檔 (Windows 端)
-打開本技能資料夾內的 `start_watcher.bat` 以及 `scripts/q_search.py`、`scripts/backfill_memory.py`，將裡面的 `QDRANT_URL` 修改為你 NAS 的 IP：
-```python
-# 範例：如果你的 NAS IP 是 192.168.0.163
-QDRANT_URL = "http://192.168.0.163:6333"
-```
-*(預設的 Ollama URL 為 `http://127.0.0.1:11434`，若你沒有特別改端口則不用動)*。
+### 步驟 2：個人化設定與隱私保護 (Windows 端)
+為了避免你的 NAS IP 或個人位址被推送到 Git 公開 Repo，本技能支援 **「本地設定檔」** 模式：
+
+1.  在技能根目錄下找到 (或手動建立) `local_config.json`。
+2.  填入你的私有設定：
+    ```json
+    {
+      "qdrant_url": "http://192.168.0.111:6333",
+      "ollama_url": "http://127.0.0.1:11434",
+      "user_id": "你的名稱"
+    }
+    ```
+3.  **隱私安全**：專案內建的 `.gitignore` 已經幫你排除了這個檔案，所以你可以放心地修改，它永遠不會被 `git push` 出去。
+
+*(註：如果沒有 `local_config.json`，系統會自動使用腳本內的預設值。)*
 
 ### 步驟 3：建立資料庫索引 (提升效能)
-這個系統支援多 Agent 隔離（小靈、小麥、小宅都會把記憶分開存），但為了搜尋速度，我們需要建立 Payload 索引。
+這個系統支援多 Agent 隔離，但為了搜尋速度，我們需要建立 Payload 索引。
 如果你有安裝 Git Bash 或 WSL，請執行：
 ```bash
 ./scripts/create_indexes.sh
